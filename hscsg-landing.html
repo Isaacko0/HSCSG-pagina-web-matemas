@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HSCSG — Holosociocibersimbiogénesis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Space+Grotesk:wght@300;400;500;600&family=Space+Mono:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root {
+  --void: #050810;
+  --deep: #080d1a;
+  --cosmos: #0d1528;
+  --mid: #14213d;
+  --accent: #1e3a5f;
+  --gold: #c8a96e;
+  --gold2: #e2c48a;
+  --cyan: #4fc3c8;
+  --cyan2: #7dd8dc;
+  --bio: #3d8c6e;
+  --bio2: #5ab893;
+  --red: #c44b3b;
+  --text: #d4cfc4;
+  --text2: #8a8a9a;
+  --white: #f2ede4;
+  --border: rgba(200,169,110,0.15);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Space Grotesk', sans-serif;
+  background: var(--void);
+  color: var(--text);
+  overflow-x: hidden;
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+/* CANVAS DE FONDO */
+#bg-canvas {
+  position: fixed; inset: 0; z-index: 0;
+  pointer-events: none; opacity: 0.35;
+}
+
+/* NAV */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1.1rem 5vw;
+  border-bottom: 1px solid var(--border);
+  background: rgba(5,8,16,0.85);
+  backdrop-filter: blur(16px);
+}
+.nav-sig {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.82rem; color: var(--gold);
+  letter-spacing: 0.15em;
+}
+.nav-axiom {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.7rem; color: var(--text2);
+  letter-spacing: 0.08em;
+}
+.nav-axiom span { color: var(--cyan); }
+.nav-links {
+  display: flex; gap: 1.8rem; align-items: center;
+}
+.nav-links a {
+  font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--text2); text-decoration: none; transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--gold); }
+
+/* HERO */
+.hero {
+  position: relative; z-index: 1;
+  min-height: 100vh;
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 8rem 5vw 5rem;
+  overflow: hidden;
+}
+.hero-grid-lines {
+  position: absolute; inset: 0; z-index: 0;
+  background-image:
+    linear-gradient(rgba(200,169,110,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(200,169,110,0.04) 1px, transparent 1px);
+  background-size: 60px 60px;
+  mask-image: radial-gradient(ellipse 80% 80% at 50% 40%, black 30%, transparent 100%);
+}
+.hero-content { position: relative; z-index: 2; max-width: 1000px; }
+.hero-tag {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.68rem; color: var(--cyan);
+  letter-spacing: 0.25em; text-transform: uppercase;
+  margin-bottom: 2rem;
+  display: flex; align-items: center; gap: 1rem;
+  opacity: 0; animation: fadeUp 1s 0.2s forwards;
+}
+.hero-tag::before {
+  content: ''; display: block; width: 32px; height: 1px; background: var(--cyan);
+}
+.hero-h1 {
+  font-family: 'EB Garamond', serif;
+  font-size: clamp(2.6rem, 7vw, 6rem);
+  font-weight: 400; line-height: 0.95;
+  color: var(--white); letter-spacing: -0.01em;
+  margin-bottom: 1.5rem;
+  opacity: 0; animation: fadeUp 1s 0.4s forwards;
+}
+.hero-h1 .hs { color: var(--cyan2); }
+.hero-h1 .csg { color: var(--gold2); }
+.hero-h1 .genesis { color: var(--bio2); font-style: italic; }
+.hero-full-name {
+  font-family: 'Space Mono', monospace;
+  font-size: clamp(0.6rem, 1.5vw, 0.9rem);
+  color: var(--text2); letter-spacing: 0.12em;
+  line-height: 2;
+  margin-bottom: 2.5rem;
+  opacity: 0; animation: fadeUp 1s 0.55s forwards;
+}
+.hero-full-name span { color: var(--text); }
+.hero-matema {
+  font-family: 'EB Garamond', serif;
+  font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+  font-style: italic; color: var(--gold);
+  line-height: 1.6; max-width: 700px;
+  border-left: 2px solid var(--gold);
+  padding-left: 1.5rem; margin-bottom: 3rem;
+  opacity: 0; animation: fadeUp 1s 0.7s forwards;
+}
+.hero-axiom-badge {
+  display: inline-flex; align-items: center; gap: 1.2rem;
+  background: rgba(79,195,200,0.07);
+  border: 1px solid rgba(79,195,200,0.2);
+  padding: 0.8rem 1.4rem;
+  font-family: 'Space Mono', monospace;
+  opacity: 0; animation: fadeUp 1s 0.9s forwards;
+}
+.axiom-formula {
+  font-size: 1.1rem; color: var(--cyan2);
+}
+.axiom-label {
+  font-size: 0.68rem; color: var(--text2); letter-spacing: 0.08em; line-height: 1.5;
+}
+.hero-cta-row {
+  display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 3rem;
+  opacity: 0; animation: fadeUp 1s 1.1s forwards;
+}
+.btn-primary {
+  background: var(--gold); color: var(--void);
+  padding: 0.8rem 2rem; font-weight: 600; font-size: 0.82rem;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  border: none; cursor: pointer; text-decoration: none; display: inline-block;
+  transition: background 0.2s, transform 0.15s;
+}
+.btn-primary:hover { background: var(--gold2); transform: translateY(-2px); }
+.btn-ghost {
+  border: 1px solid var(--border); color: var(--text2);
+  padding: 0.8rem 2rem; font-size: 0.82rem;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  background: transparent; cursor: pointer; text-decoration: none; display: inline-block;
+  transition: border-color 0.2s, color 0.2s;
+}
+.btn-ghost:hover { border-color: var(--gold); color: var(--gold); }
+
+/* SECCIONES */
+section { position: relative; z-index: 1; padding: 6rem 5vw; }
+.s-tag {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.65rem; color: var(--gold);
+  letter-spacing: 0.22em; text-transform: uppercase;
+  display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.5rem;
+}
+.s-tag::before { content: ''; display: block; width: 24px; height: 1px; background: var(--gold); }
+h2 {
+  font-family: 'EB Garamond', serif;
+  font-size: clamp(1.8rem, 4vw, 3rem); font-weight: 400; line-height: 1.15;
+  color: var(--white);
+}
+h2 em { font-style: italic; color: var(--gold2); }
+.section-rule { width: 100%; height: 1px; background: var(--border); margin: 0; }
+
+/* DIAGNÓSTICO */
+.diagnostico { background: var(--deep); }
+.diag-inner {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 5rem;
+  max-width: 1200px; margin: 3rem auto 0; align-items: start;
+}
+.diag-text p {
+  color: var(--text2); margin-top: 1rem; font-weight: 300; font-size: 0.98rem; line-height: 1.8;
+}
+.diag-text p + p { margin-top: 0.8rem; }
+.tension-list { margin-top: 2.5rem; display: flex; flex-direction: column; gap: 0.6rem; }
+.tension-item {
+  display: flex; align-items: flex-start; gap: 1.2rem;
+  padding: 1rem 1.2rem;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,0.015);
+  font-size: 0.88rem; line-height: 1.55;
+  transition: border-color 0.2s;
+}
+.tension-item:hover { border-color: rgba(200,169,110,0.35); }
+.tension-sym {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.75rem; color: var(--red);
+  flex-shrink: 0; padding-top: 0.1rem;
+  letter-spacing: 0.05em;
+}
+.diag-refs { display: flex; flex-direction: column; gap: 1rem; }
+.ref-card {
+  padding: 1.4rem 1.6rem;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,0.02);
+  position: relative;
+}
+.ref-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 2px;
+}
+.ref-card.gold::before { background: var(--gold); }
+.ref-card.cyan::before { background: var(--cyan); }
+.ref-card.bio::before { background: var(--bio2); }
+.ref-name {
+  font-family: 'EB Garamond', serif;
+  font-size: 1.05rem; color: var(--white); font-weight: 500;
+}
+.ref-role {
+  font-size: 0.72rem; color: var(--text2); letter-spacing: 0.06em;
+  margin-bottom: 0.5rem;
+}
+.ref-desc { font-size: 0.83rem; color: var(--text2); line-height: 1.6; }
+
+/* CORPUS */
+.corpus { background: var(--void); }
+.corpus-inner { max-width: 1200px; margin: 3rem auto 0; }
+.matemas-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px;
+  background: var(--border); margin-top: 2.5rem;
+}
+.matema-card {
+  background: var(--void);
+  padding: 2.2rem 1.8rem;
+  border: none;
+  transition: background 0.3s;
+  position: relative; overflow: hidden;
+}
+.matema-card:hover { background: var(--deep); }
+.matema-card::after {
+  content: '';
+  position: absolute; bottom: 0; left: 0; right: 0; height: 1px;
+  background: var(--border);
+}
+.matema-type {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.6rem; color: var(--text2);
+  letter-spacing: 0.2em; text-transform: uppercase;
+  margin-bottom: 1rem; display: block;
+}
+.matema-type.m { color: var(--gold); }
+.matema-type.a { color: var(--cyan); }
+.matema-type.s { color: var(--bio2); }
+.matema-text {
+  font-family: 'EB Garamond', serif;
+  font-size: 1.08rem; font-style: italic;
+  color: var(--white); line-height: 1.65;
+}
+
+/* ARQUITECTURA */
+.arquitectura { background: var(--deep); }
+.arq-inner { max-width: 1200px; margin: 3rem auto 0; }
+.arq-intro {
+  max-width: 680px;
+  color: var(--text2); font-weight: 300; font-size: 0.98rem; line-height: 1.8;
+  margin-bottom: 3rem;
+}
+.concepts-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1px;
+  background: var(--border);
+}
+.concept-node {
+  background: var(--deep);
+  padding: 1.6rem 1.4rem;
+  transition: background 0.25s;
+  cursor: default;
+}
+.concept-node:hover { background: var(--cosmos); }
+.cn-term {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.78rem; color: var(--gold); font-weight: 400;
+  letter-spacing: 0.04em; margin-bottom: 0.5rem; display: block;
+}
+.cn-term.cyan { color: var(--cyan); }
+.cn-term.bio { color: var(--bio2); }
+.cn-def { font-size: 0.82rem; color: var(--text2); line-height: 1.6; }
+
+/* AXIOMA */
+.axioma-section {
+  background: var(--cosmos);
+  text-align: center;
+  padding: 7rem 5vw;
+  position: relative; overflow: hidden;
+}
+.axioma-bg {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 60% 60% at 50% 50%, rgba(79,195,200,0.06) 0%, transparent 70%);
+  pointer-events: none;
+}
+.axioma-section .s-tag { justify-content: center; }
+.axioma-section .s-tag::before { display: none; }
+.axioma-formula-big {
+  font-family: 'EB Garamond', serif;
+  font-size: clamp(3.5rem, 10vw, 7rem);
+  color: var(--cyan2); font-weight: 400;
+  line-height: 1; margin: 2rem 0 1rem;
+  letter-spacing: 0.05em;
+}
+.axioma-reading {
+  font-family: 'EB Garamond', serif;
+  font-size: clamp(1rem, 2vw, 1.4rem);
+  font-style: italic; color: var(--text2);
+  max-width: 680px; margin: 0 auto;
+  line-height: 1.7;
+}
+.axioma-reading strong { color: var(--gold2); font-style: normal; }
+
+/* VISIÓN */
+.vision { background: var(--void); }
+.vision-inner {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 5rem;
+  max-width: 1200px; margin: 3rem auto 0; align-items: start;
+}
+.vision-text p {
+  color: var(--text2); font-weight: 300; font-size: 0.98rem; line-height: 1.8; margin-top: 1rem;
+}
+.vision-pillars { display: flex; flex-direction: column; gap: 1rem; }
+.vpillar {
+  display: flex; gap: 1.2rem; align-items: flex-start;
+  padding: 1.2rem 1.4rem;
+  border: 1px solid var(--border);
+  transition: border-color 0.2s;
+}
+.vpillar:hover { border-color: var(--gold); }
+.vp-icon {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.7rem; color: var(--gold);
+  flex-shrink: 0; padding-top: 0.15rem;
+  letter-spacing: 0.05em; min-width: 40px;
+}
+.vpillar h4 {
+  font-weight: 600; font-size: 0.9rem; color: var(--white); margin-bottom: 0.3rem;
+}
+.vpillar p { font-size: 0.82rem; color: var(--text2); line-height: 1.6; }
+
+/* CONTACTO */
+.contacto { background: var(--deep); }
+.contacto-inner {
+  display: grid; grid-template-columns: 1fr 1.1fr; gap: 5rem;
+  max-width: 1200px; margin: 3rem auto 0; align-items: start;
+}
+.contacto-text p {
+  color: var(--text2); font-weight: 300; font-size: 0.98rem; line-height: 1.8; margin-top: 1rem;
+}
+.form-wrap {
+  border: 1px solid var(--border);
+  padding: 2.4rem 2rem;
+  background: rgba(255,255,255,0.015);
+}
+.form-title-sm {
+  font-family: 'EB Garamond', serif;
+  font-size: 1.4rem; color: var(--gold2); font-weight: 400;
+  margin-bottom: 0.3rem;
+}
+.form-sub { font-size: 0.78rem; color: var(--text2); margin-bottom: 2rem; }
+.fg { margin-bottom: 1.1rem; }
+.fg label {
+  display: block; font-size: 0.68rem; font-weight: 600;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--text2); margin-bottom: 0.45rem;
+}
+.fg input, .fg select, .fg textarea {
+  width: 100%; background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border); color: var(--text);
+  padding: 0.7rem 1rem; font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.88rem; outline: none;
+  transition: border-color 0.2s; border-radius: 0;
+}
+.fg input:focus, .fg select:focus, .fg textarea:focus { border-color: var(--gold); }
+.fg textarea { resize: vertical; min-height: 100px; }
+.fg select option { background: var(--deep); color: var(--text); }
+.fg-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.fg-check { display: flex; gap: 0.8rem; align-items: flex-start; margin-bottom: 1.4rem; }
+.fg-check input { width: 14px; height: 14px; flex-shrink: 0; margin-top: 3px; accent-color: var(--gold); }
+.fg-check label {
+  font-size: 0.75rem; color: var(--text2); font-weight: 400;
+  letter-spacing: 0; text-transform: none; line-height: 1.5;
+}
+.btn-send {
+  width: 100%; background: var(--gold); color: var(--void);
+  border: none; padding: 0.9rem; font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.82rem; font-weight: 600; letter-spacing: 0.12em;
+  text-transform: uppercase; cursor: pointer; transition: background 0.2s;
+}
+.btn-send:hover { background: var(--gold2); }
+.form-ok { display: none; padding: 2rem; text-align: center; }
+.form-ok h4 {
+  font-family: 'EB Garamond', serif;
+  font-size: 1.6rem; color: var(--gold2); font-weight: 400; margin-top: 0.5rem;
+}
+.form-ok p { font-size: 0.85rem; color: var(--text2); margin-top: 0.5rem; line-height: 1.7; }
+
+/* FOOTER */
+footer {
+  position: relative; z-index: 1;
+  border-top: 1px solid var(--border);
+  background: var(--void);
+  padding: 3rem 5vw;
+  display: grid; grid-template-columns: 1fr auto 1fr;
+  align-items: center; gap: 2rem;
+}
+.f-logo {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.78rem; color: var(--gold); letter-spacing: 0.2em;
+}
+.f-axiom {
+  font-family: 'Space Mono', monospace;
+  font-size: 1rem; color: var(--cyan2); text-align: center;
+}
+.f-copy { font-size: 0.72rem; color: var(--text2); text-align: right; }
+
+/* REVEAL */
+.reveal {
+  opacity: 0; transform: translateY(24px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* ANIMS */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* RESPONSIVE */
+@media (max-width: 840px) {
+  .diag-inner, .vision-inner, .contacto-inner { grid-template-columns: 1fr; gap: 3rem; }
+  .matemas-grid { grid-template-columns: 1fr; }
+  .fg-row { grid-template-columns: 1fr; }
+  nav .nav-links { display: none; }
+  footer { grid-template-columns: 1fr; text-align: center; }
+  .f-copy { text-align: center; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-sig">HSCSG</div>
+  <div class="nav-axiom">A(t) ≥ B(t) · <span>Reforma civilizatoria total</span></div>
+  <div class="nav-links">
+    <a href="#diagnostico">Diagnóstico</a>
+    <a href="#corpus">Corpus</a>
+    <a href="#arquitectura">Conceptos</a>
+    <a href="#contacto">Contacto</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid-lines"></div>
+  <div class="hero-content">
+    <div class="hero-tag">Sistema Filosófico Civilizatorio · Escala Total</div>
+    <h1 class="hero-h1">
+      <span class="hs">Holoso</span><span class="csg">ciociber</span><span class="genesis">simbiogénesis</span>
+    </h1>
+    <div class="hero-full-name">
+      <span>HOLO</span> — totalidad ecosistémica · &nbsp;
+      <span>SOCIO</span> — vínculo cooperativo · &nbsp;
+      <span>CIBER</span> — retroalimentación cibernética<br>
+      <span>SIMBIO</span> — coevolución mutualista · &nbsp;
+      <span>GÉNESIS</span> — surgimiento de lo radicalmente nuevo
+    </div>
+    <div class="hero-matema">
+      "La civilización no falla por falta de recursos sino por exceso de lógica extractiva;<br>
+      la HSCSG es el nombre del umbral donde esa lógica colapsa y otra emerge."
+    </div>
+    <div class="hero-axiom-badge">
+      <div class="axiom-formula">A(t) ≥ B(t)</div>
+      <div class="axiom-label">
+        Axioma fundacional · La reparación biosférica<br>
+        debe superar siempre la tasa de deterioro
+      </div>
+    </div>
+    <div class="hero-cta-row">
+      <a href="#corpus" class="btn-primary">Explorar el Corpus</a>
+      <a href="#arquitectura" class="btn-ghost">Arquitectura conceptual →</a>
+    </div>
+  </div>
+</section>
+
+<div class="section-rule"></div>
+
+<!-- DIAGNÓSTICO -->
+<section class="diagnostico" id="diagnostico">
+  <div class="diag-inner">
+    <div class="diag-text reveal">
+      <div class="s-tag">Diagnóstico</div>
+      <h2>La crisis no es económica.<br>Es <em>onto-civilizatoria</em>.</h2>
+      <p>La HSCSG parte de un diagnóstico que trasciende la economía política: la crisis actual no es un fallo del mercado ni del Estado, sino una insuficiencia ontológica del paradigma que organiza la vida social en su totalidad.</p>
+      <p>El capitalismo tardío y el socialismo burocrático son dos respuestas distintas al mismo malentendido: que la prosperidad humana puede construirse sobre la lógica de la escasez, la coerción y la exteriorización de los costes biosféricos.</p>
+      <p>La HSCSG no propone una reforma. Propone un umbral: el instante en que la civilización deja de reproducir su propio veneno y comienza a metabolizar una lógica radicalmente otra.</p>
+      <div class="tension-list">
+        <div class="tension-item">
+          <div class="tension-sym">ERR_1</div>
+          <div>El trabajo como vínculo coercitivo entre supervivencia y valor: el <strong style="color:var(--white)">destrabajo</strong> como horizonte necesario, no como utopía.</div>
+        </div>
+        <div class="tension-item">
+          <div class="tension-sym">ERR_2</div>
+          <div>La propiedad como relación de exclusión: las <strong style="color:var(--white)">cosatecas</strong> como modelo de abundancia compartida sobre la escasez administrada.</div>
+        </div>
+        <div class="tension-item">
+          <div class="tension-sym">ERR_3</div>
+          <div>La muerte como horizonte biológico naturalizado: la <strong style="color:var(--white)">amortalidad colectiva</strong> como proyecto técnico-político, no como fantasía.</div>
+        </div>
+        <div class="tension-item">
+          <div class="tension-sym">ERR_4</div>
+          <div>La alimentación como mercado: la <strong style="color:var(--white)">autotrofia social</strong> como infraestructura de soberanía vital íntima.</div>
+        </div>
+      </div>
+    </div>
+    <div class="diag-refs reveal">
+      <div style="font-family:'Space Mono',monospace;font-size:0.65rem;color:var(--text2);letter-spacing:0.18em;text-transform:uppercase;margin-bottom:1.2rem;">Tributarios del sistema</div>
+      <div class="ref-card gold">
+        <div class="ref-role">Tecnología & Diseño Global</div>
+        <div class="ref-name">Fresco · Fuller</div>
+        <div class="ref-desc">La EBR y la sintropía del diseño como alternativa estructural al precio como señal. El geotensegrity social.</div>
+      </div>
+      <div class="ref-card cyan">
+        <div class="ref-role">Filosofía del Cansancio & del No</div>
+        <div class="ref-name">Byung-Chul Han</div>
+        <div class="ref-desc">La sociedad del rendimiento como régimen de autoexplotación. La HSCSG como diagnóstico y cura del sujeto disciplinado.</div>
+      </div>
+      <div class="ref-card bio">
+        <div class="ref-role">Filosofía Ibérica & Materialismo</div>
+        <div class="ref-name">Gustavo Bueno</div>
+        <div class="ref-desc">El cierre categorial como herramienta gnoseológica para discriminar ciencia de ideología dentro del corpus.</div>
+      </div>
+      <div class="ref-card gold">
+        <div class="ref-role">Marxismo Analítico & Normatividad</div>
+        <div class="ref-name">G. A. Cohen</div>
+        <div class="ref-desc">La disolución del proletariado como agente histórico y el giro normativo hacia la igualdad como categoría independiente.</div>
+      </div>
+      <div class="ref-card cyan">
+        <div class="ref-role">Filosofía de la Liberación</div>
+        <div class="ref-name">Enrique Dussel</div>
+        <div class="ref-desc">La exterioridad del Otro como límite infranqueable de cualquier totalidad sistémica. La HSCSG como ética de la alteridad.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-rule"></div>
+
+<!-- CORPUS -->
+<section class="corpus" id="corpus">
+  <div class="corpus-inner">
+    <div class="s-tag reveal">Corpus · Matemas — Apotegmas — Subhashitas</div>
+    <h2 class="reveal">Formas del pensamiento<br><em>contundente</em></h2>
+    <div class="matemas-grid reveal">
+      <div class="matema-card">
+        <span class="matema-type m">— Matema</span>
+        <div class="matema-text">"Si A(t) &lt; B(t), ningún mercado verde, ninguna política climática y ninguna conciencia individual detendrá el colapso: la ecuación no negocia con las intenciones."</div>
+      </div>
+      <div class="matema-card">
+        <span class="matema-type a">— Apotegma</span>
+        <div class="matema-text">"El destrabajo no es ocio: es el nombre que la dignidad le da al tiempo recuperado de la extorsión."</div>
+      </div>
+      <div class="matema-card">
+        <span class="matema-type s">— Subhashita</span>
+        <div class="matema-text">"Quien siembra cosatecas cosecha comunidad; quien siembra propiedad cosecha soledad administrada."</div>
+      </div>
+      <div class="matema-card">
+        <span class="matema-type m">— Matema</span>
+        <div class="matema-text">"La autotrofia social no es autarquía: es la condición de posibilidad de cualquier intercambio que no sea chantaje metabólico."</div>
+      </div>
+      <div class="matema-card">
+        <span class="matema-type a">— Apotegma</span>
+        <div class="matema-text">"La rendicionabilidad culta es el antídoto al poder sin memoria: exige que quien decide recuerde, y que quien recuerda decida."</div>
+      </div>
+      <div class="matema-card">
+        <span class="matema-type s">— Subhashita</span>
+        <div class="matema-text">"El holón urbano es la célula que el cuerpo civilizatorio aún no ha sabido inventar: autónomo sin ser separatista, integrado sin ser absorbido."</div>
+      </div>
+      <div class="matema-card">
+        <span class="matema-type m">— Matema</span>
+        <div class="matema-text">"La amortalidad colectiva no niega la muerte: niega que la muerte sea el horizonte al que toda política deba resignarse como límite natural."</div>
+      </div>
+      <div class="matema-card">
+        <span class="matema-type a">— Apotegma</span>
+        <div class="matema-text">"El nutriciotranshumanismo es la hipótesis de que el cuerpo humano es todavía un prototipo; la HSCSG, el laboratorio donde se rediseña."</div>
+      </div>
+      <div class="matema-card">
+        <span class="matema-type s">— Subhashita</span>
+        <div class="matema-text">"La soberanía vital íntima empieza donde termina el miedo al invierno: quien controla su alimento, controla su silencio."</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-rule"></div>
+
+<!-- ARQUITECTURA CONCEPTUAL -->
+<section class="arquitectura" id="arquitectura">
+  <div class="arq-inner">
+    <div class="s-tag reveal">Arquitectura Conceptual</div>
+    <h2 class="reveal">El vocabulario de una<br><em>nueva civilización</em></h2>
+    <p class="arq-intro reveal">La HSCSG opera con una terminología propia: cada término es una operación teórica, no una metáfora. Nombrar con precisión es el primer acto político del sistema.</p>
+    <div class="concepts-grid reveal">
+      <div class="concept-node">
+        <span class="cn-term">DESTRABAJO</span>
+        <div class="cn-def">Liberación del vínculo coercitivo entre supervivencia y actividad productiva. No equivale a ocio sino a soberanía sobre el propio tiempo vital.</div>
+      </div>
+      <div class="concept-node">
+        <span class="cn-term">COSATECAS</span>
+        <div class="cn-def">Bibliotecas de objetos compartidos. Infraestructura material del post-posesivismo: acceso sobre propiedad, flujo sobre acumulación.</div>
+      </div>
+      <div class="concept-node">
+        <span class="cn-term">AMORTALIDAD COLECTIVA</span>
+        <div class="cn-def">Proyecto técnico-político de extensión radical de la vida. La muerte como problema de ingeniería social, no como destino metafísico.</div>
+      </div>
+      <div class="concept-node">
+        <span class="cn-term">AUTOTROFIA SOCIAL</span>
+        <div class="cn-def">Capacidad de una comunidad de producir su propio sustento energético y alimentario sin dependencia estructural de mercados externos.</div>
+      </div>
+      <div class="concept-node">
+        <span class="cn-term cn-term.cyan">HOLONES URBANOS</span>
+        <div class="cn-def">Unidades de organización social que son simultáneamente autónomas y parte de sistemas mayores. Escala fractal del territorio.</div>
+      </div>
+      <div class="concept-node">
+        <span class="cn-term">SOBERANÍA VITAL ÍNTIMA</span>
+        <div class="cn-def">Control individual y comunitario sobre los procesos biológicos básicos: alimentación, salud, reproducción, muerte.</div>
+      </div>
+      <div class="concept-node">
+        <span class="cn-term cn-term.bio">EBR</span>
+        <div class="cn-def">Economía Basada en Recursos. Asignación de bienes y servicios mediante criterios de disponibilidad real, no de precio de mercado ni de planificación central.</div>
+      </div>
+      <div class="concept-node">
+        <span class="cn-term">RENDICIONABILIDAD CULTA</span>
+        <div class="cn-def">Obligación epistémica del poder: quien toma decisiones debe rendir cuentas con la misma complejidad con que las tomó.</div>
+      </div>
+      <div class="concept-node">
+        <span class="cn-term cn-term.cyan">NUTRICIOTRANSHUMANISMO</span>
+        <div class="cn-def">La alimentación como vector de transformación posthumana. El cuerpo como infraestructura rediseñable a través de la química y la biología sintética.</div>
+      </div>
+      <div class="concept-node">
+        <span class="cn-term">ANARCOTRANSHUMANISMO</span>
+        <div class="cn-def">Síntesis entre el programa anarquista de abolición de las jerarquías coercitivas y el programa transhumanista de superación de los límites biológicos.</div>
+      </div>
+      <div class="concept-node">
+        <span class="cn-term cn-term.bio">ITC · OAD · CDS</span>
+        <div class="cn-def">Infraestructura Tecnológica Compartida · Organización de Abundancia Distribuida · Centro de Decisiones Sistémicas. Nodos institucionales del modelo.</div>
+      </div>
+      <div class="concept-node">
+        <span class="cn-term">COS · FRS</span>
+        <div class="cn-def">Cooperativa de Organización Social · Fondo de Reparación Sistémica. Mecanismos redistributivos y de retroalimentación correctiva del conjunto.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AXIOMA -->
+<section class="axioma-section">
+  <div class="axioma-bg"></div>
+  <div class="s-tag reveal">Axioma Fundacional</div>
+  <div class="axioma-formula-big reveal">A(t) ≥ B(t)</div>
+  <p class="axioma-reading reveal">
+    La tasa de <strong>reparación y regeneración biosférica</strong> debe ser en todo momento igual o superior a la tasa de degradación y deterioro.<br>
+    Este axioma no es un deseo político: es la condición de posibilidad de cualquier civilización que pretenda durar.<br>
+    Toda teoría que lo viole no es una teoría del progreso: es una <strong>contabilidad de la extinción</strong>.
+  </p>
+</section>
+
+<div class="section-rule"></div>
+
+<!-- VISIÓN -->
+<section class="vision">
+  <div class="vision-inner">
+    <div class="vision-text reveal">
+      <div class="s-tag">Horizonte</div>
+      <h2>No una utopía.<br><em>Un umbral.</em></h2>
+      <p>La HSCSG rechaza el vocabulario utópico porque la utopía es un lugar que no existe. El umbral, en cambio, es un instante que puede ocurrir: el momento en que las condiciones materiales, tecnológicas y culturales hacen posible un salto cualitativo en la organización de la vida social.</p>
+      <p>El proyecto no diseña la sociedad futura en detalle: identifica los obstáculos estructurales que impiden su emergencia y propone las operaciones teóricas y prácticas para desactivarlos, uno por uno, con la paciencia y la precisión de quien construye un nuevo sistema operativo para una civilización en colapso controlado.</p>
+    </div>
+    <div class="vision-pillars reveal">
+      <div class="vpillar">
+        <div class="vp-icon">Φ1</div>
+        <div>
+          <h4>Síntesis anarco-transhumanista</h4>
+          <p>La abolición del Estado coercitivo y la ampliación de los límites biológicos son el mismo proyecto visto desde dos ángulos. La HSCSG los unifica.</p>
+        </div>
+      </div>
+      <div class="vpillar">
+        <div class="vp-icon">Φ2</div>
+        <div>
+          <h4>Permacultura civilizatoria</h4>
+          <p>Los principios del diseño regenerativo aplicados no a un jardín sino a la totalidad de las instituciones, las infraestructuras y los vínculos sociales.</p>
+        </div>
+      </div>
+      <div class="vpillar">
+        <div class="vp-icon">Φ3</div>
+        <div>
+          <h4>Cibernética del bien común</h4>
+          <p>Los sistemas de retroalimentación como modelo de gobernanza: la información como bien público que corrige en tiempo real las desviaciones del sistema.</p>
+        </div>
+      </div>
+      <div class="vpillar">
+        <div class="vp-icon">Φ4</div>
+        <div>
+          <h4>Post-capitalismo de abundancia</h4>
+          <p>La escasez como construcción política, no como ley natural. La abundancia como resultado del diseño inteligente de los flujos materiales y energéticos.</p>
+        </div>
+      </div>
+      <div class="vpillar">
+        <div class="vp-icon">Φ5</div>
+        <div>
+          <h4>El matema como forma política</h4>
+          <p>La filosofía de escala civilizatoria requiere formas que condensen máxima densidad conceptual en mínima extensión verbal. El matema es esa forma.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-rule"></div>
+
+<!-- CONTACTO -->
+<section class="contacto" id="contacto">
+  <div class="contacto-inner">
+    <div class="contacto-text reveal">
+      <div class="s-tag">Contacto</div>
+      <h2>Contribuir al<br><em>corpus</em></h2>
+      <p>La HSCSG es un sistema filosófico en expansión activa. Si su trabajo intelectual, su práctica artística o su investigación científica resuena con el horizonte del proyecto, puede ponerse en contacto.</p>
+      <p>Se reciben propuestas de colaboración, señalamientos críticos, fuentes para asimilación teórica y solicitudes de difusión del corpus.</p>
+      <p style="margin-top:2rem;font-family:'Space Mono',monospace;font-size:0.72rem;color:var(--text2);letter-spacing:0.06em;line-height:2;">
+        SISTEMA · HSCSG<br>
+        ESCALA · Civilizatoria<br>
+        IDIOMA · Español primario<br>
+        ESTADO · Corpus en expansión activa
+      </p>
+    </div>
+    <div class="form-wrap reveal">
+      <div id="formArea">
+        <div class="form-title-sm">Establezca contacto</div>
+        <div class="form-sub">Todos los mensajes son tratados con la seriedad que merecen.</div>
+        <div class="fg-row">
+          <div class="fg">
+            <label>Nombre</label>
+            <input type="text" id="f_n" placeholder="Su nombre">
+          </div>
+          <div class="fg">
+            <label>País</label>
+            <input type="text" id="f_p" placeholder="País">
+          </div>
+        </div>
+        <div class="fg">
+          <label>Correo electrónico</label>
+          <input type="email" id="f_e" placeholder="correo@ejemplo.com">
+        </div>
+        <div class="fg">
+          <label>Tipo de contacto</label>
+          <select id="f_t">
+            <option value="">Seleccione...</option>
+            <option>Colaboración filosófica</option>
+            <option>Investigación académica</option>
+            <option>Arte y creación</option>
+            <option>Fuente para asimilación</option>
+            <option>Señalamiento crítico</option>
+            <option>Difusión del corpus</option>
+            <option>Otro</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label>Mensaje</label>
+          <textarea id="f_m" placeholder="Exponga su propuesta, pregunta o señalamiento con la precisión que requiere el asunto..."></textarea>
+        </div>
+        <div class="fg-check">
+          <input type="checkbox" id="f_c">
+          <label for="f_c">Entiendo que este corpus tiene escala civilizatoria y que mi contacto se enmarca en esa seriedad.</label>
+        </div>
+        <button class="btn-send" onclick="enviar()">Enviar mensaje</button>
+      </div>
+      <div class="form-ok" id="formOk">
+        <div style="font-family:'Space Mono',monospace;font-size:1.5rem;color:var(--cyan)">A(t) ≥ B(t)</div>
+        <h4>Mensaje recibido.</h4>
+        <p>El corpus lo acusa de recibo.<br>Se dará respuesta con la atención que su contacto merece.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="f-logo">HSCSG · Holosociocibersimbiogénesis</div>
+  <div class="f-axiom">A(t) ≥ B(t)</div>
+  <div class="f-copy">Sistema filosófico de escala civilizatoria<br>Corpus en expansión activa</div>
+</footer>
+
+<script>
+// Canvas de partículas
+const canvas = document.getElementById('bg-canvas');
+const ctx = canvas.getContext('2d');
+let particles = [];
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+function Particle() {
+  this.x = Math.random() * canvas.width;
+  this.y = Math.random() * canvas.height;
+  this.r = Math.random() * 1.2 + 0.2;
+  this.dx = (Math.random() - 0.5) * 0.25;
+  this.dy = (Math.random() - 0.5) * 0.25;
+  this.alpha = Math.random() * 0.6 + 0.1;
+  this.color = Math.random() > 0.6 ? '#4fc3c8' : Math.random() > 0.5 ? '#c8a96e' : '#5ab893';
+}
+
+for (let i = 0; i < 90; i++) particles.push(new Particle());
+
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  particles.forEach(p => {
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = p.color;
+    ctx.globalAlpha = p.alpha;
+    ctx.fill();
+    p.x += p.dx; p.y += p.dy;
+    if (p.x < 0 || p.x > canvas.width) p.dx *= -1;
+    if (p.y < 0 || p.y > canvas.height) p.dy *= -1;
+  });
+  // líneas entre partículas cercanas
+  ctx.globalAlpha = 1;
+  for (let i = 0; i < particles.length; i++) {
+    for (let j = i + 1; j < particles.length; j++) {
+      const d = Math.hypot(particles[i].x - particles[j].x, particles[i].y - particles[j].y);
+      if (d < 100) {
+        ctx.beginPath();
+        ctx.moveTo(particles[i].x, particles[i].y);
+        ctx.lineTo(particles[j].x, particles[j].y);
+        ctx.strokeStyle = `rgba(200,169,110,${0.04 * (1 - d/100)})`;
+        ctx.lineWidth = 0.5;
+        ctx.stroke();
+      }
+    }
+  }
+  requestAnimationFrame(draw);
+}
+draw();
+
+// Scroll reveal
+const obs = new IntersectionObserver((entries) => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('visible'), i * 60);
+      obs.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.08 });
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+// Formulario
+function enviar() {
+  const n = document.getElementById('f_n').value.trim();
+  const e = document.getElementById('f_e').value.trim();
+  const t = document.getElementById('f_t').value;
+  const c = document.getElementById('f_c').checked;
+  if (!n || !e || !t || !c) {
+    alert('Complete los campos requeridos y confirme la naturaleza del contacto.');
+    return;
+  }
+  document.getElementById('formArea').style.display = 'none';
+  document.getElementById('formOk').style.display = 'block';
+}
+</script>
+</body>
+</html>
